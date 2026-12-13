@@ -264,11 +264,22 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     if(msg)c.appendChild(el("div","note",msg));
     c.appendChild(el("div","note","Kujtesat punojnë vetëm kur aplikacioni është i hapur."));
     root.appendChild(el("div","sec","Të dhënat"));
-    var d=el("div","set"),ta=el("textarea");ta.value=JSON.stringify(habits);ta.setAttribute("aria-label","Të dhënat JSON");d.appendChild(ta);
-    var a=el("div","acts");a.style.marginTop="10px";
-    var cp=el("button","b2","Kopjo");cp.type="button";cp.addEventListener("click",function(){try{navigator.clipboard.writeText(ta.value);cp.textContent="U kopjua";}catch(e){ta.select();cp.textContent="Zgjidhet, kopjo vetë";}});
-    var im=el("button","b2 pri","Importo");im.type="button";im.addEventListener("click",function(){try{var p=JSON.parse(ta.value);if(!Array.isArray(p))throw 0;habits=p.map(norm);save();msg="";tab="today";render();}catch(e){im.textContent="JSON i pavlefshëm";}});
-    a.appendChild(cp);a.appendChild(im);d.appendChild(a);
+    var d=el("div","set"),a=el("div","acts"),st=el("div","note");
+    var ta=el("textarea");ta.placeholder="Ngjit këtu kopjen rezervë";ta.setAttribute("aria-label","Ngjit të dhënat");ta.style.display="none";ta.style.marginTop="10px";
+    function doImport(t){try{var p=JSON.parse(t);if(!Array.isArray(p))throw 0;habits=p.map(norm);save();msg="";tab="today";render();}catch(e){st.textContent="Teksti nuk është kopje e vlefshme.";}}
+    function showPaste(){ta.style.display="block";ta.value="";ta.focus();st.textContent="Ngjite kopjen këtu dhe shtyp përsëri Importo.";}
+    var cp=el("button","b2","Kopjo kopjen rezervë");cp.type="button";
+    cp.addEventListener("click",function(){
+      var t=JSON.stringify(habits);
+      function fb(){ta.style.display="block";ta.value=t;ta.select();st.textContent="Kopjoje vetë nga kutia.";}
+      try{navigator.clipboard.writeText(t).then(function(){st.textContent="U kopjua. Ruaje në shënime ose në mesazhe.";},fb);}catch(e){fb();}
+    });
+    var im=el("button","b2 pri","Importo nga clipboard");im.type="button";
+    im.addEventListener("click",function(){
+      if(ta.style.display!=="none"&&ta.value.trim()){doImport(ta.value);return;}
+      try{navigator.clipboard.readText().then(doImport,showPaste);}catch(e){showPaste();}
+    });
+    a.appendChild(cp);a.appendChild(im);d.appendChild(a);d.appendChild(st);d.appendChild(ta);
     var rs=el("button","b2"+(askReset?" ask":""),askReset?"Sigurt? Fshi gjithçka":"Fshi të gjitha të dhënat");rs.type="button";rs.style.width="100%";rs.style.marginTop="10px";
     rs.addEventListener("click",function(){if(askReset){habits=[];askReset=false;save();}else askReset=true;render();});
     d.appendChild(rs);root.appendChild(d);
