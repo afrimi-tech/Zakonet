@@ -69,6 +69,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ck{width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(255,255,255,.14);color:#fff;font-size:1.4rem;font-weight:800;flex:none;transition:transform .15s}
 .ck:active{transform:scale(.9)}
 .ck[aria-pressed="true"]{background:#fff;border-color:#fff;box-shadow:0 0 18px rgba(255,255,255,.7)}
+.amt{min-width:76px;height:46px;border-radius:23px;border:2px solid rgba(255,255,255,.75);background:rgba(255,255,255,.14);color:#fff;font-weight:800;font-size:.85rem;padding:0 12px;white-space:nowrap;flex:none}
 .cnt{display:flex;align-items:center;gap:6px;flex:none}
 .cnt button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.24);color:#fff;font-size:1.2rem;font-weight:700}
 .cnt span{min-width:42px;text-align:center;font-weight:800}
@@ -84,12 +85,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hm{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;padding:2px;width:100%}
 .hm div{width:100%;min-width:0;height:0;padding-bottom:100%;border-radius:7px;background:var(--track)}
 .hm div.t{outline:2px solid var(--ink);outline-offset:1px}
-.mini{display:flex;gap:18px;margin-top:12px;font-size:.82rem;color:var(--muted)}
+.mini{display:flex;flex-wrap:wrap;gap:12px 18px;margin-top:12px;font-size:.82rem;color:var(--muted)}
 .mini strong{color:var(--ink);display:block;font-size:1.1rem}
 .chart{display:flex;align-items:flex-end;gap:8px;height:110px}
 .chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:.72rem;color:var(--muted);gap:4px}
 .chart i{display:block;width:100%;border-radius:10px;background:linear-gradient(180deg,#6aa8ff,#7a5cff);box-shadow:0 0 12px rgba(100,130,255,.45);min-height:4px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0}
+.row span{min-width:0;overflow-wrap:anywhere}
 .seg{display:flex;gap:2px;border-radius:14px;padding:3px}
 .seg button{border:0;background:none;border-radius:11px;padding:6px 10px;font-size:.85rem;font-weight:700}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
@@ -110,7 +112,7 @@ textarea{width:100%;height:90px;font:inherit;font-size:.8rem;border-radius:16px;
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .sheet h2{margin:0 0 14px}
 .sheet label{display:block;font-weight:700;font-size:.85rem;color:var(--muted);margin:14px 0 6px}
-.sheet input[type=text],.sheet input[type=time]{width:100%;font:inherit;padding:13px;border-radius:16px;border:1px solid var(--edge);background:var(--glass);color:var(--ink)}
+.sheet input[type=text],.sheet input[type=time],.sheet input[type=number]{width:100%;font:inherit;padding:13px;border-radius:16px;border:1px solid var(--edge);background:var(--glass);color:var(--ink)}
 .pick{display:flex;gap:8px;flex-wrap:wrap}
 .pick button{min-width:44px;height:44px;border-radius:16px;border:2px solid transparent;background:var(--glass);font-size:1.2rem;padding:0 6px}
 .pick button[aria-pressed="true"]{border-color:var(--ink)}
@@ -140,13 +142,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   var MON=["janar","shkurt","mars","prill","maj","qershor","korrik","gusht","shtator","tetor","nëntor","dhjetor"];
   var WDL=["E diel","E hënë","E martë","E mërkurë","E enjte","E premte","E shtunë"];
   var WD=["Di","Hë","Ma","Më","En","Pr","Sh"],ORDER=[1,2,3,4,5,6,0];
-  var habits=[],S={theme:"auto",vib:true,notif:false},sel=0,tab="today",draft=null,askDel=false,askReset=false,fired={},snooze={},msg="";
+  var habits=[],S={theme:"auto",vib:true,notif:false},sel=0,tab="today",draft=null,entry=null,askDel=false,askReset=false,askRow=null,fired={},snooze={},msg="";
   var root=document.getElementById("app"),toast=document.getElementById("toast");
 
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
   function key(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x;}
   function ago(n){var d=new Date();d.setDate(d.getDate()-n);return d;}
-  function norm(h,i){return {id:h.id||Date.now()+i,name:String(h.name||"Zakon"),emoji:h.emoji||"✨",color:(h.color|0)%COLORS.length,goal:Math.max(1,h.goal|0||1),freq:Array.isArray(h.freq)&&h.freq.length===7?h.freq:[1,1,1,1,1,1,1],rem:h.rem||"",note:h.note||"",days:h.days||{}};}
+  function norm(h,i){return {id:h.id||Date.now()+i,name:String(h.name||"Zakon"),emoji:h.emoji||"✨",color:(h.color|0)%COLORS.length,goal:Math.max(1,h.goal|0||1),unit:String(h.unit||"").slice(0,14),notes:h.notes||{},freq:Array.isArray(h.freq)&&h.freq.length===7?h.freq:[1,1,1,1,1,1,1],rem:h.rem||"",note:h.note||"",days:h.days||{}};}
   function load(){
     var r;
     try{r=localStorage.getItem(K3)||localStorage.getItem(K2);if(r){var p=JSON.parse(r);if(Array.isArray(p))return p.map(function(h,i){var d={};for(var k in (h.days||{})){d[k]=h.days[k]===true?1:h.days[k];}h.days=d;return norm(h,i);});}}catch(e){}
@@ -169,6 +171,35 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   function rate(h,n){var s=0,c=0;for(var i=0;i<n;i++){var d=ago(i);if(!sched(h,d))continue;s++;if(isDone(h,key(d)))c++;}return s?Math.round(c/s*100):0;}
   function hhmm(){var d=new Date(),h=d.getHours(),m=d.getMinutes();return (h<10?"0":"")+h+":"+(m<10?"0":"")+m;}
 
+  function openEntry(h,k){
+    var note=h.notes[k]||"";
+    if(!note){var ks=Object.keys(h.notes).sort();if(ks.length)note=h.notes[ks[ks.length-1]];}
+    entry={id:h.id,k:k,val:val(h,k),note:note};render();
+  }
+  function entrySheet(){
+    var h=habits.filter(function(x){return x.id===entry.id;})[0];if(!h){entry=null;return null;}
+    var ov=el("div","ov");ov.addEventListener("click",function(e){if(e.target===ov){entry=null;render();}});
+    var s=el("div","sheet");s.setAttribute("role","dialog");s.setAttribute("aria-modal","true");
+    s.appendChild(el("h2",null,h.emoji+" "+h.name));
+    s.appendChild(el("label",null,"Sa "+h.unit+" sot? (qëllimi "+h.goal+")"));
+    var num=el("input");num.type="number";num.min="0";num.inputMode="numeric";num.value=entry.val||"";num.placeholder="0";
+    num.addEventListener("input",function(){entry.val=Math.max(0,parseFloat(num.value)||0);});s.appendChild(num);
+    var q=el("div","pick");q.style.marginTop="10px";
+    [1,5,10,20].forEach(function(n){var b=el("button",null,"+"+n);b.type="button";b.addEventListener("click",function(){entry.val=(parseFloat(num.value)||0)+n;num.value=entry.val;});q.appendChild(b);});
+    s.appendChild(q);
+    s.appendChild(el("label",null,"Shënim (p.sh. titulli i librit)"));
+    var nt=el("input");nt.type="text";nt.maxLength=80;nt.value=entry.note;nt.addEventListener("input",function(){entry.note=nt.value;});s.appendChild(nt);
+    var a=el("div","acts");
+    var cl=el("button","b2","Pastro");cl.type="button";cl.addEventListener("click",function(){delete h.days[entry.k];delete h.notes[entry.k];entry=null;save();render();});
+    var sv=el("button","b2 pri","Ruaj");sv.type="button";
+    sv.addEventListener("click",function(){var v=Math.max(0,parseFloat(num.value)||0);if(v>0)h.days[entry.k]=v;else delete h.days[entry.k];var t=nt.value.trim();if(t&&v>0)h.notes[entry.k]=t;else delete h.notes[entry.k];entry=null;buzz();save();render();});
+    a.appendChild(cl);a.appendChild(sv);s.appendChild(a);ov.appendChild(s);document.body.appendChild(ov);return ov;
+  }
+  function statRows(h){
+    var r=[[streak(h),"Seria tani"],[best(h),"Rekordi"],[rate(h,30)+"%","30 ditë"]];
+    if(h.unit){var t=0;for(var k in h.days)t+=h.days[k];r.push([Math.round(t*10)/10+" "+h.unit,"Gjithsej"]);}
+    return r;
+  }
   function header(title,sub,plus){
     var hd=el("div","hd"),l=el("div");l.appendChild(el("h1",null,title));l.appendChild(el("p",null,sub));hd.appendChild(l);
     if(plus){var p=el("button","plus","+");p.setAttribute("aria-label","Shto zakon");p.addEventListener("click",function(){draft=norm({id:null,name:""},0);draft.id=null;askDel=false;render();});hd.appendChild(p);}
@@ -195,13 +226,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       var row=el("div","hb");row.style.setProperty("--c",col(h));
       var em=el("button","em",h.emoji);em.type="button";em.setAttribute("aria-label","Ndrysho "+h.name);
       var tx=el("button","tx");tx.type="button";tx.appendChild(el("b",null,h.name));
-      var s=streak(h),sub=(s>0?"🔥 "+s+" ditë rresht":"Nis një seri")+(h.rem?" · ⏰ "+h.rem:"");
+      var s=streak(h),sub=(s>0?"🔥 "+s+" ditë rresht":"Nis një seri")+(h.rem?" · ⏰ "+h.rem:"")+(h.unit&&h.notes[k]?" · "+h.notes[k]:"");
       tx.appendChild(el("small",null,sub));
       var edit=function(){draft=JSON.parse(JSON.stringify(h));askDel=false;render();};
       em.addEventListener("click",edit);tx.addEventListener("click",edit);
       row.appendChild(em);row.appendChild(tx);
       var v=val(h,k);
-      if(h.goal===1){
+      if(h.unit){
+        var ab=el("button","amt",v+"/"+h.goal+" "+h.unit);ab.type="button";ab.setAttribute("aria-label",h.name+": shëno "+h.unit);
+        if(v>=h.goal){ab.style.background="#fff";ab.style.color=col(h);ab.style.borderColor="#fff";}
+        ab.addEventListener("click",function(){openEntry(h,k);});
+        row.appendChild(ab);
+      }else if(h.goal===1){
         var ck=el("button","ck",v>=1?"✓":"");ck.type="button";ck.setAttribute("aria-pressed",v>=1?"true":"false");ck.setAttribute("aria-label",h.name);
         if(v>=1)ck.style.color=col(h);
         ck.addEventListener("click",function(){if(h.days[k])delete h.days[k];else h.days[k]=1;buzz();save();render();});
@@ -242,7 +278,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       for(var i=27;i>=0;i--){var d=ago(i),x=el("div",i===0?"t":"");if(isDone(h,key(d)))x.style.background=col(h);else if(val(h,key(d))>0){x.style.background=col(h);x.style.opacity=".4";}hm.appendChild(x);}
       c.appendChild(hm);
       var m=el("div","mini");
-      [[streak(h),"Seria tani"],[best(h),"Rekordi"],[rate(h,30)+"%","30 ditë"]].forEach(function(a){var s=el("div");s.appendChild(el("strong",null,a[0]));s.appendChild(document.createTextNode(a[1]));m.appendChild(s);});
+      statRows(h).forEach(function(a){var s=el("div");s.appendChild(el("strong",null,a[0]));s.appendChild(document.createTextNode(a[1]));m.appendChild(s);});
       c.appendChild(m);root.appendChild(c);
     });
   }
@@ -265,6 +301,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     row("Njoftime të sistemit",tn);
     if(msg)c.appendChild(el("div","note",msg));
     c.appendChild(el("div","note","Kujtesat punojnë vetëm kur aplikacioni është i hapur."));
+    root.appendChild(el("div","sec","Zakonet e mia"));
+    var ml=el("div","set");
+    if(!habits.length)ml.appendChild(el("div","note","Nuk ke zakone."));
+    habits.forEach(function(h){
+      var r=el("div","row");r.appendChild(el("span",null,h.emoji+" "+h.name));
+      var b=el("button","b2"+(askRow===h.id?" ask":""),askRow===h.id?"Sigurt?":"🗑 Fshi");b.type="button";
+      b.addEventListener("click",function(){if(askRow===h.id){habits=habits.filter(function(x){return x.id!==h.id;});askRow=null;save();}else askRow=h.id;render();});
+      r.appendChild(b);ml.appendChild(r);
+    });
+    root.appendChild(ml);
     root.appendChild(el("div","sec","Të dhënat"));
     var d=el("div","set"),a=el("div","acts"),st=el("div","note");
     var ta=el("textarea");ta.placeholder="Ngjit këtu kopjen rezervë";ta.setAttribute("aria-label","Ngjit të dhënat");ta.style.display="none";ta.style.marginTop="10px";
@@ -299,13 +345,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     COLORS.forEach(function(c,i){var b=el("button");b.type="button";b.style.background=c;b.setAttribute("aria-label","Ngjyra "+(i+1));b.setAttribute("aria-pressed",draft.color===i?"true":"false");b.addEventListener("click",function(){draft.color=i;render();});pc.appendChild(b);});s.appendChild(pc);
     lab("Ditët e javës");var pw=el("div","pick w");
     ORDER.forEach(function(d){var b=el("button",null,WD[d]);b.type="button";b.setAttribute("aria-pressed",draft.freq[d]?"true":"false");b.addEventListener("click",function(){var n=draft.freq.slice();n[d]=n[d]?0:1;if(n.some(function(x){return x;})){draft.freq=n;render();}});pw.appendChild(b);});s.appendChild(pw);
-    lab("Qëllimi në ditë (herë)");var pg=el("div","pick");
-    [1,2,3,4,5,8,10].forEach(function(n){var b=el("button",null,String(n));b.type="button";b.setAttribute("aria-pressed",draft.goal===n?"true":"false");b.addEventListener("click",function(){draft.goal=n;render();});pg.appendChild(b);});s.appendChild(pg);
+    lab("Njësia (opsionale: faqe, minuta, km)");var un=el("input");un.type="text";un.maxLength=14;un.placeholder="p.sh. faqe";un.value=draft.unit;un.addEventListener("input",function(){draft.unit=un.value.trim();});s.appendChild(un);
+    lab("Qëllimi në ditë");var gl=el("input");gl.type="number";gl.min="1";gl.inputMode="numeric";gl.value=draft.goal;gl.addEventListener("input",function(){draft.goal=Math.max(1,parseInt(gl.value,10)||1);});s.appendChild(gl);
     lab("Kujtesa (ora)");var tm=el("input");tm.type="time";tm.value=draft.rem;tm.addEventListener("input",function(){draft.rem=tm.value;});s.appendChild(tm);
     lab("Shënim");var nt=el("input");nt.type="text";nt.maxLength=80;nt.placeholder="Opsionale";nt.value=draft.note;nt.addEventListener("input",function(){draft.note=nt.value;});s.appendChild(nt);
     var a=el("div","acts");
     if(draft.id){
-      var d=el("button","b2"+(askDel?" ask":""),askDel?"Sigurt? Hiqe":"Hiq");d.type="button";
+      var d=el("button","b2"+(askDel?" ask":""),askDel?"Sigurt? Fshije":"🗑 Fshi");d.type="button";
       d.addEventListener("click",function(){if(askDel){habits=habits.filter(function(x){return x.id!==draft.id;});draft=null;askDel=false;save();}else askDel=true;render();});a.appendChild(d);
       var idx=habits.findIndex(function(x){return x.id===draft.id;});
       var up=el("button","b2","↑");up.type="button";up.setAttribute("aria-label","Lart");up.addEventListener("click",function(){if(idx>0){var t=habits[idx];habits[idx]=habits[idx-1];habits[idx-1]=t;save();render();}});a.appendChild(up);
@@ -325,7 +371,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   function showReminder(h){
     var t=el("div","tt");t.appendChild(el("span",null,"⏰ "+h.emoji+" "+h.name));
     var ok=el("button",null,"U bë"),later=el("button","g","10 min");
-    ok.addEventListener("click",function(){var k=key(new Date());h.days[k]=Math.max(h.goal,val(h,k));save();t.remove();render();});
+    ok.addEventListener("click",function(){var k=key(new Date());if(h.unit){t.remove();tab="today";sel=0;openEntry(h,k);return;}h.days[k]=Math.max(h.goal,val(h,k));save();t.remove();render();});
     later.addEventListener("click",function(){snooze[h.id]=Date.now()+600000;t.remove();});
     t.appendChild(ok);t.appendChild(later);toast.appendChild(t);
     if(S.notif){try{new Notification("Zakonet",{body:h.emoji+" "+h.name});}catch(e){}}
@@ -350,9 +396,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     [["today","📅","Sot"],["stats","📊","Statistika"],["set","⚙️","Cilësime"]].forEach(function(a){
       var b=el("button");b.type="button";b.appendChild(el("span",null,a[1]));b.appendChild(document.createTextNode(a[2]));
       if(tab===a[0])b.setAttribute("aria-current","page");
-      b.addEventListener("click",function(){tab=a[0];draft=null;askReset=false;render();window.scrollTo(0,0);});nav.appendChild(b);
+      b.addEventListener("click",function(){tab=a[0];draft=null;entry=null;askReset=false;askRow=null;render();window.scrollTo(0,0);});nav.appendChild(b);
     });
     document.body.appendChild(nav);
+    if(entry&&!draft)entrySheet();
     if(draft){var s=sheet();if(!draft.id&&!draft.name){var i=s.querySelector("input");if(i)i.focus();}}
   }
   try{var rs=localStorage.getItem(KS);if(rs){var p=JSON.parse(rs);if(p&&typeof p==="object")S=Object.assign(S,p);}}catch(e){}
